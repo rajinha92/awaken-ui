@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "awaken-ui/styles.css";
+@import "awaken-ui/theme.css";
+
+html { scroll-behavior: smooth; }
+body { min-height: 100dvh; }

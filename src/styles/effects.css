@@ -1,0 +1,256 @@
+/* Awaken UI — effects & transitions.
+ * Opt-in classes, CSS only (no JS runtime). Requires tokens.css.
+ * Rule of thumb: one "ritual" effect per screen, everything else stays fast and quiet.
+ */
+
+/* ── Enter / exit ─────────────────────────────────────── */
+
+/* Window unfolds from a horizontal line of light (the signature entrance). */
+.aw-fx-summon { animation: aw-summon var(--aw-motion-duration-summon) var(--aw-motion-easing-summon) both; transform-origin: center; }
+/* Window collapses back into a line and fades. */
+.aw-fx-dismiss { animation: aw-dismiss var(--aw-motion-duration-base) var(--aw-motion-easing-dissolve) both; transform-origin: center; }
+/* Slides in from the right edge — toasts / notifications. */
+.aw-fx-notify { animation: aw-notify var(--aw-motion-duration-base) var(--aw-motion-easing-snap) both; }
+/* Simple rise for content blocks. */
+.aw-fx-rise { animation: aw-fx-rise var(--aw-motion-duration-base) var(--aw-motion-easing-snap) both; }
+/* Dissolves into particles-ish blur. */
+.aw-fx-dissolve { animation: aw-dissolve var(--aw-motion-duration-summon) var(--aw-motion-easing-dissolve) both; }
+
+/* Staggered children: each direct child rises 60ms after the previous one. */
+.aw-fx-stagger > * { animation: aw-fx-rise var(--aw-motion-duration-base) var(--aw-motion-easing-snap) both; }
+.aw-fx-stagger > :nth-child(1) { animation-delay: 0ms; }
+.aw-fx-stagger > :nth-child(2) { animation-delay: 60ms; }
+.aw-fx-stagger > :nth-child(3) { animation-delay: 120ms; }
+.aw-fx-stagger > :nth-child(4) { animation-delay: 180ms; }
+.aw-fx-stagger > :nth-child(5) { animation-delay: 240ms; }
+.aw-fx-stagger > :nth-child(6) { animation-delay: 300ms; }
+.aw-fx-stagger > :nth-child(7) { animation-delay: 360ms; }
+.aw-fx-stagger > :nth-child(8) { animation-delay: 420ms; }
+.aw-fx-stagger > :nth-child(n + 9) { animation-delay: 480ms; }
+
+/* Use any delay: style={{ "--aw-delay": "200ms" }} */
+[style*="--aw-delay"] { animation-delay: var(--aw-delay); }
+
+@keyframes aw-summon {
+  0% { opacity: 0; transform: scale(0.4, 0.01); filter: brightness(4) blur(4px); }
+  35% { opacity: 1; transform: scale(1, 0.01); filter: brightness(3) blur(1px); }
+  70% { transform: scale(1, 1.02); filter: brightness(1.3); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes aw-dismiss {
+  0% { opacity: 1; transform: none; }
+  60% { opacity: 1; transform: scale(1, 0.01); filter: brightness(3); }
+  100% { opacity: 0; transform: scale(0.2, 0.01); filter: brightness(4); }
+}
+@keyframes aw-notify {
+  0% { opacity: 0; transform: translateX(32px); clip-path: inset(0 0 0 100%); }
+  100% { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
+}
+@keyframes aw-fx-rise {
+  0% { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes aw-dissolve {
+  0% { opacity: 1; filter: none; transform: none; }
+  100% { opacity: 0; filter: blur(10px) brightness(2); transform: translateY(-8px) scale(1.03); }
+}
+
+/* ── Light & energy ───────────────────────────────────── */
+
+/* A bright line sweeps top→bottom across the element, like a scanner. */
+.aw-fx-scan { position: relative; overflow: hidden; }
+.aw-fx-scan::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 30%;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(var(--aw-tone-rgb, 47, 168, 255), 0.18) 85%, rgba(200, 234, 255, 0.55) 99%, transparent);
+  translate: 0 -100%;
+  animation: aw-scan 4.5s linear infinite;
+}
+@keyframes aw-scan { 0% { translate: 0 -100%; } 70%, 100% { translate: 0 400%; } }
+
+/* Rotating conic aura behind an element — avatars, S-rank, shadow summons. */
+.aw-fx-aura { position: relative; isolation: isolate; }
+.aw-fx-aura::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  z-index: -1;
+  border-radius: 50%;
+  background: conic-gradient(from var(--aw-angle, 0deg), transparent 0 20%, rgba(var(--aw-tone-rgb, 138, 77, 255), 0.85) 30%, transparent 45% 70%, rgba(var(--aw-tone-rgb, 138, 77, 255), 0.6) 80%, transparent 95%);
+  filter: blur(14px);
+  animation: aw-spin 6s linear infinite;
+}
+@property --aw-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes aw-spin { to { --aw-angle: 360deg; } }
+
+/* Animated border light that travels around a box. */
+.aw-fx-border-run { position: relative; }
+.aw-fx-border-run::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(from var(--aw-angle, 0deg), transparent 0 75%, rgba(var(--aw-tone-rgb, 47, 168, 255), 1) 90%, transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: aw-spin 3.2s linear infinite;
+}
+
+/* Soft breathing glow — for things waiting on the user (unclaimed reward). */
+.aw-fx-breathe { animation: aw-breathe 2.6s ease-in-out infinite; }
+@keyframes aw-breathe {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(var(--aw-tone-rgb, 47, 168, 255), 0.5), 0 0 8px rgba(var(--aw-tone-rgb, 47, 168, 255), 0.25); }
+  50% { box-shadow: 0 0 0 1px rgba(var(--aw-tone-rgb, 47, 168, 255), 0.9), 0 0 28px rgba(var(--aw-tone-rgb, 47, 168, 255), 0.6); }
+}
+
+/* Rising embers / mana motes. Put <span class="aw-fx-embers" aria-hidden="true"> inside a positioned box. */
+.aw-fx-embers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --c: rgba(var(--aw-tone-rgb, 138, 77, 255), 0.9);
+  background-image:
+    radial-gradient(2px 2px at 10% 100%, var(--c), transparent),
+    radial-gradient(1.5px 1.5px at 25% 100%, var(--c), transparent),
+    radial-gradient(2px 2px at 42% 100%, var(--c), transparent),
+    radial-gradient(1px 1px at 58% 100%, var(--c), transparent),
+    radial-gradient(2.5px 2.5px at 73% 100%, var(--c), transparent),
+    radial-gradient(1.5px 1.5px at 88% 100%, var(--c), transparent);
+  background-size: 100% 100%;
+  animation: aw-embers 5s linear infinite;
+  mask: linear-gradient(to top, #000 40%, transparent);
+}
+.aw-fx-embers::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  animation: aw-embers 7s linear infinite -3s;
+  transform: scaleX(-1);
+}
+@keyframes aw-embers {
+  0% { background-position: 0 0; opacity: 0; }
+  10% { opacity: 1; }
+  100% { background-position: 0 -100%; opacity: 0; }
+}
+
+/* ── Text effects ─────────────────────────────────────── */
+
+/* RGB-split glitch. Needs data-text equal to the element's text. */
+.aw-fx-glitch { position: relative; display: inline-block; }
+.aw-fx-glitch::before,
+.aw-fx-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.8;
+}
+.aw-fx-glitch::before { color: var(--aw-color-mana-400); animation: aw-glitch-a 3s steps(1) infinite; }
+.aw-fx-glitch::after { color: var(--aw-color-gate-500); animation: aw-glitch-b 3s steps(1) infinite; }
+@keyframes aw-glitch-a {
+  0%, 88%, 100% { clip-path: inset(0 0 100% 0); translate: 0; }
+  89% { clip-path: inset(10% 0 60% 0); translate: -3px 0; }
+  92% { clip-path: inset(55% 0 20% 0); translate: 3px 0; }
+  95% { clip-path: inset(30% 0 45% 0); translate: -2px 0; }
+}
+@keyframes aw-glitch-b {
+  0%, 88%, 100% { clip-path: inset(0 0 100% 0); translate: 0; }
+  90% { clip-path: inset(65% 0 10% 0); translate: 3px 0; }
+  93% { clip-path: inset(15% 0 70% 0); translate: -3px 0; }
+  96% { clip-path: inset(40% 0 35% 0); translate: 2px 0; }
+}
+
+/* Typewriter reveal for one line of System text. Set --aw-chars to the character count. */
+.aw-fx-type {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  width: calc(var(--aw-chars, 24) * 1ch + 2px);
+  border-right: 2px solid var(--aw-color-system-400);
+  animation: aw-type calc(var(--aw-chars, 24) * 40ms) steps(var(--aw-chars, 24)) both, aw-caret 0.8s steps(1) infinite;
+}
+.aw-fx-type.aw-mono, .aw-mono .aw-fx-type { font-family: var(--aw-font-family-mono); }
+@keyframes aw-type { from { width: 0; } }
+@keyframes aw-caret { 50% { border-color: transparent; } }
+
+/* Number counts up from 0 to --aw-to (integers). <span class="aw-fx-count" style="--aw-to: 1250"></span> */
+@property --aw-n { syntax: "<integer>"; inherits: false; initial-value: 0; }
+.aw-fx-count {
+  font-variant-numeric: tabular-nums;
+  counter-reset: aw-n var(--aw-n);
+  animation: aw-count var(--aw-count-duration, 1200ms) var(--aw-motion-easing-summon) forwards;
+}
+.aw-fx-count::after { content: counter(aw-n); }
+@keyframes aw-count { from { --aw-n: 0; } to { --aw-n: var(--aw-to, 0); } }
+
+/* Shimmering holographic gradient on text — use sparingly (legendary rewards). */
+.aw-fx-holo {
+  background: linear-gradient(100deg, var(--aw-color-system-300) 0%, var(--aw-color-mana-400) 25%, var(--aw-color-umbra-300) 50%, var(--aw-color-status-gold) 75%, var(--aw-color-system-300) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: aw-holo 4s linear infinite;
+}
+@keyframes aw-holo { to { background-position: -200% 0; } }
+
+/* ── Interaction transitions ──────────────────────────── */
+
+/* Lift + glow on hover for cards/rows. */
+.aw-fx-hover {
+  transition: transform var(--aw-motion-duration-fast) var(--aw-motion-easing-snap),
+    box-shadow var(--aw-motion-duration-fast) var(--aw-motion-easing-snap),
+    filter var(--aw-motion-duration-fast) var(--aw-motion-easing-snap);
+}
+.aw-fx-hover:hover { transform: translateY(-2px); filter: brightness(1.12) drop-shadow(0 6px 18px rgba(var(--aw-tone-rgb, 47, 168, 255), 0.35)); }
+
+/* Shake for errors / denied actions. Re-add the class to replay. */
+.aw-fx-shake { animation: aw-shake 380ms var(--aw-motion-easing-snap) both; }
+@keyframes aw-shake {
+  0%, 100% { translate: 0; }
+  20% { translate: -6px 0; }
+  40% { translate: 5px 0; }
+  60% { translate: -3px 0; }
+  80% { translate: 2px 0; }
+}
+
+/* Screen flash on big events (level-up, damage). Overlay element, fixed. */
+.aw-fx-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(var(--aw-tone-rgb, 255, 209, 92), 0.35), transparent 60%);
+  animation: aw-flash var(--aw-motion-duration-ritual) var(--aw-motion-easing-dissolve) both;
+}
+@keyframes aw-flash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ── Page transitions (View Transitions API) ──────────── */
+/* Same-document: document.startViewTransition(); cross-document (MPA): the @view-transition rule below.
+ * Next.js App Router: enable experimental.viewTransition and wrap with <ViewTransition>. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: aw-dissolve var(--aw-motion-duration-base) var(--aw-motion-easing-dissolve) both; }
+::view-transition-new(root) { animation: aw-fx-rise var(--aw-motion-duration-base) var(--aw-motion-easing-snap) 80ms both; }
+
+/* ── Reduced motion: keep end states, drop movement ───── */
+@media (prefers-reduced-motion: reduce) {
+  .aw-fx-summon, .aw-fx-dismiss, .aw-fx-notify, .aw-fx-rise, .aw-fx-dissolve,
+  .aw-fx-stagger > *, .aw-fx-shake, .aw-fx-flash, .aw-fx-breathe, .aw-fx-holo,
+  .aw-fx-scan::after, .aw-fx-aura::before, .aw-fx-border-run::after,
+  .aw-fx-embers, .aw-fx-embers::after, .aw-fx-glitch::before, .aw-fx-glitch::after {
+    animation: none !important;
+  }
+  .aw-fx-type { animation: none; width: auto; border-right: 0; }
+  .aw-fx-count { animation-duration: 1ms; }
+  .aw-fx-dismiss, .aw-fx-dissolve { opacity: 0; }
+  .aw-fx-hover { transition: none; }
+  .aw-fx-hover:hover { transform: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
