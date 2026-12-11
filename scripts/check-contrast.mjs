@@ -12,7 +12,7 @@ const bgs = { "void-950": t.void["950"].$value, "void-800": t.void["800"].$value
 const fgs = {
   "ink-100": t.ink["100"].$value, "ink-300": t.ink["300"].$value, "ink-500": t.ink["500"].$value,
   "system-300": t.system["300"].$value, "system-400": t.system["400"].$value, "system-500": t.system["500"].$value,
-  "shadow-300": t.shadow["300"].$value, "shadow-400": t.shadow["400"].$value, "gate-400": t.gate["400"].$value,
+  "umbra-300": t.umbra["300"].$value, "umbra-400": t.umbra["400"].$value, "gate-400": t.gate["400"].$value,
   "heal": t.status.heal.$value, "warn": t.status.warn.$value, "gold": t.status.gold.$value,
   ...Object.fromEntries(Object.entries(t.rank).map(([k, v]) => [`rank-${k}`, v.$value])),
 };
