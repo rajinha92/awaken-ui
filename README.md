@@ -1,6 +1,6 @@
 # Awaken UI
 
-**A dark-fantasy "System HUD" design system** — glowing translucent windows, rank badges, HP/MP/XP gauges, quest logs and a CSS-only motion layer for dashboards that feel like a game interface.
+**A dark-fantasy "System HUD" design system, inspired by the System window in *Solo Leveling*** — glowing translucent windows, rank badges, HP/MP/XP gauges, quest logs and a CSS-only motion layer for dashboards that feel like a game interface.
 
 **Light is the hierarchy:** surfaces are `dormant` (hairline), `active` (soft glow) or `focus` (corner brackets, full glow, summon entrance) — and only one window per screen is fully awake. See the [changelog](CHANGELOG.md) for what changed in 0.2.
 
@@ -331,4 +331,8 @@ npm publish                # prepublishOnly runs build + typecheck first
 
 ## License & credits
 
-MIT © Rafael Farias. An original design system inspired by the "status window" interfaces of dark-fantasy games and manhwa; it contains no third-party artwork, logos or characters, and is not affiliated with any franchise. Fonts are under the SIL Open Font License.
+MIT © Rafael Farias.
+
+**Inspiration:** Awaken UI is a fan-made design system inspired by the look and feel of the System interface in *Solo Leveling*, the web novel by Chugong and its webtoon and anime adaptations: cold blue status windows, rank letters from E to S, quests and gauges. It is an original interpretation — it contains no artwork, logos, characters, names or text from the series, and it is not affiliated with or endorsed by the creators, publishers or studios behind it.
+
+Fonts (Oxanium, Rajdhani, JetBrains Mono) are under the SIL Open Font License.
