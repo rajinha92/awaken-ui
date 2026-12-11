@@ -26,7 +26,7 @@ CSS: `var(--aw-motion-duration-base)`, `var(--aw-motion-easing-snap)`. Tailwind 
 
 | Class | React | Effect |
 | --- | --- | --- |
-| `.aw-fx-summon` | `<Panel summon>` | **Signature entrance**: a line of light stretches, then the window unfolds vertically with a bright flash. |
+| `.aw-fx-summon` | `<Panel level="focus">` (default) or `<Panel summon>` | **Signature entrance**: a line of light stretches, then the window unfolds vertically with a bright flash. |
 | `.aw-fx-dismiss` | — | Reverse: collapses into a line and burns out. |
 | `.aw-fx-notify` | `<SystemAlert>` (default) | Slides in from the right while a clip reveals it. |
 | `.aw-fx-rise` | — | 12px rise + fade for content blocks. |

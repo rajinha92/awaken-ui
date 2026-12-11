@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Motion & FX" };
 
 function Demo({ name, cls, children }: { name: string; cls: string; children: ReactNode }) {
   return (
-    <Panel title={name} actions={<code className="aw-mono text-xs text-ink-500">{cls}</code>}>
+    <Panel level="dormant" title={name} actions={<code className="aw-mono text-xs text-ink-300">{cls}</code>}>
       <div className="relative grid min-h-36 place-items-center overflow-hidden">{children}</div>
     </Panel>
   );
@@ -22,13 +22,13 @@ export default async function MotionPage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <PageHeader eyebrow="Motion" title="Motion & effects">
+      <PageHeader title="Motion and effects" description="Every effect is CSS only and stops under reduced motion. Use one entrance per screen.">
         <Link href={`/motion?replay=${replay + 1}`} scroll={false} {...buttonAttrs({ variant: "solid" })}>
           ↻ Replay all
         </Link>
       </PageHeader>
 
-      <Panel title="Timing tokens" className="mb-6">
+      <Panel level="dormant" title="Timing tokens" className="mb-6">
         <div className="grid gap-3 sm:grid-cols-5">
           {Object.entries(tokens.motion.duration).map(([k, v]) => (
             <div key={k}><p className="aw-label">{k}</p><p className="aw-mono text-lg">{v}</p></div>
@@ -42,14 +42,14 @@ export default async function MotionPage({ searchParams }: { searchParams: Promi
 
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3" key={replay}>
         <Demo name="Summon" cls=".aw-fx-summon">
-          <Panel title="System" summon className="w-56"><p className="text-ink-300">Window unfolds from a line of light.</p></Panel>
+          <Panel level="focus" title="System" className="w-56"><p className="text-ink-300">Window unfolds from a line of light.</p></Panel>
         </Demo>
         <Demo name="Notify" cls=".aw-fx-notify">
           <SystemAlert title="Quest" className="w-full">New objective received.</SystemAlert>
         </Demo>
         <Demo name="Dismiss" cls=".aw-fx-dismiss">
           <div className="aw-fx-dismiss" style={{ animationDelay: "900ms" }}>
-            <Panel title="Closing" className="w-56"><p className="text-ink-300">Collapses back into light.</p></Panel>
+            <Panel level="active" title="Closing" className="w-56"><p className="text-ink-300">Collapses back into light.</p></Panel>
           </div>
         </Demo>
         <Demo name="Stagger" cls=".aw-fx-stagger">
@@ -61,7 +61,7 @@ export default async function MotionPage({ searchParams }: { searchParams: Promi
         </Demo>
         <Demo name="Scan" cls=".aw-fx-scan">
           <div className="aw-fx-scan grid h-32 w-full place-items-center bg-void-800 shadow-glow-system" data-tone="system">
-            <span className="aw-label">Analyzing target…</span>
+            <span className="aw-label">Analyzing target</span>
           </div>
         </Demo>
         <Demo name="Aura" cls=".aw-fx-aura">
@@ -69,29 +69,29 @@ export default async function MotionPage({ searchParams }: { searchParams: Promi
         </Demo>
         <Demo name="Border run" cls=".aw-fx-border-run">
           <div className="aw-fx-border-run grid h-28 w-full place-items-center bg-void-800" data-tone="umbra">
-            <span className="aw-label text-umbra-300">Hidden quest</span>
+            <span className="aw-caps text-umbra-300">Hidden quest</span>
           </div>
         </Demo>
         <Demo name="Breathe" cls=".aw-fx-breathe">
           <Button tone="gold" className="aw-fx-breathe">Claim reward</Button>
         </Demo>
         <Demo name="Embers" cls=".aw-fx-embers">
-          <div className="relative grid h-36 w-full place-items-center bg-void-900"><Embers tone="umbra" /><span className="aw-display text-umbra-300">Legion</span></div>
+          <div className="relative grid h-36 w-full place-items-center bg-void-900"><Embers tone="umbra" /><span className="aw-caps text-umbra-300">Legion</span></div>
         </Demo>
         <Demo name="Glitch" cls=".aw-fx-glitch">
-          <span className="aw-display text-3xl"><GlitchText text="Error 0x1187" /></span>
+          <span className="font-display font-bold text-3xl"><GlitchText text="Error 0x1187" /></span>
         </Demo>
         <Demo name="Typewriter" cls=".aw-fx-type">
           <Typewriter text="Daily quest has arrived." />
         </Demo>
         <Demo name="Count up" cls=".aw-fx-count">
-          <span className="aw-display text-5xl aw-glow-text"><CountUp to={742300} duration={1600} /></span>
+          <span className="font-display font-bold text-5xl aw-glow-text"><CountUp to={742300} duration={1600} /></span>
         </Demo>
         <Demo name="Holo" cls=".aw-fx-holo">
-          <span className="aw-display text-3xl aw-fx-holo">Legendary drop</span>
+          <span className="font-display font-bold text-3xl aw-fx-holo">Legendary drop</span>
         </Demo>
         <Demo name="Flicker" cls=".aw-flicker">
-          <span className="aw-display text-2xl aw-glow-text aw-flicker">Signal restored</span>
+          <span className="font-display font-bold text-2xl aw-glow-text aw-flicker">Signal restored</span>
         </Demo>
         <Demo name="Gauge fill + critical pulse" cls=".aw-statbar">
           <div className="grid w-full gap-3">
@@ -103,14 +103,14 @@ export default async function MotionPage({ searchParams }: { searchParams: Promi
           <Button tone="gate" className="aw-fx-shake" style={{ animationDelay: "400ms" }}>Access denied</Button>
         </Demo>
         <Demo name="Hover lift" cls=".aw-fx-hover">
-          <Panel title="Hover me" className="aw-fx-hover w-56"><p className="text-ink-300">Lifts and glows.</p></Panel>
+          <Panel level="active" title="Hover me" className="aw-fx-hover w-56"><p className="text-ink-300">Lifts and glows.</p></Panel>
         </Demo>
         <Demo name="Level up (ritual)" cls=".aw-levelup">
           <LevelUp>Lv 86 → 87</LevelUp>
         </Demo>
       </div>
 
-      <Panel title="Page transitions" className="mt-6">
+      <Panel level="dormant" title="Page transitions" className="mt-6">
         <p className="text-ink-300">
           <code className="aw-mono text-system-300">effects.css</code> opts into cross-document View Transitions: the old page dissolves and the new one
           rises. Click between demo pages in a browser that supports it to see it.

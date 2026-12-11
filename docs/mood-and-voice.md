@@ -13,7 +13,7 @@ Everything in Awaken UI serves that moment:
 | **Machine-precise** | Hard edges, chamfered corners, tabular numbers, uppercase tracked labels, `[BRACKETED]` titles. No rounded friendly cards. |
 | **Power has a color** | Violet `umbra` is the dark, rare, premium power. Gold is reward and legend. Red is a gate breaking — danger that is about to happen. |
 | **Ritual** | Big moments (level-up, rank-up, rewards) get ceremony: slow summon, rising gold type, a flash. Everything else stays fast and quiet. |
-| **Earned scarcity** | Glow, gold and motion are scarce on purpose. If everything glows, nothing is important. |
+| **Earned scarcity** | Glow, gold and motion are scarce on purpose. One window per screen is fully awake (`level="focus"`); the rest stay dormant. |
 
 ### Mood board in words
 
@@ -42,7 +42,7 @@ The interface is **the System**: terse, declarative, slightly formal, second per
 
 Rules:
 
-1. **Titles go in brackets and caps**: `[WARNING]`, `[QUEST COMPLETE]`. The components add the brackets.
+1. **Caps are the System speaking**: window titles of awake panels, alerts (`[WARNING]`) and log titles. Everything else — labels, buttons, tags, table headers, page titles — is sentence case.
 2. **Numbers are facts**: always show the value and the max (`18,420 / 21,300`), in mono.
 3. **Bold only the consequence**: the reward, the penalty, the rank. One bold phrase per message.
 4. **No emoji, no exclamation marks.** Urgency comes from the red tone and `role="alert"`, not punctuation.

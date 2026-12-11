@@ -8,8 +8,8 @@ export interface KpiProps extends HTMLAttributes<HTMLDivElement> {
   /** e.g. "+12.4%". A leading "-" or "−" turns it red. */
   delta?: string;
   tone?: Tone;
-  /** Force the delta color. By default a leading "-"/"−" is bad (red), anything else good (green). */
-  deltaIntent?: "good" | "bad";
+  /** Force the delta color ("neutral" = grey). By default a leading "-"/"−" is bad (red), anything else good (green). */
+  deltaIntent?: "good" | "bad" | "neutral";
   /** Count up from 0 on mount (integers only, CSS-driven, no thousands separators). */
   countUp?: boolean;
 }
@@ -28,7 +28,7 @@ export function Kpi({ label, value, delta, deltaIntent, tone = "system", countUp
         )}
       </span>
       {delta && (
-        <span className="aw-kpi__delta" data-negative={deltaIntent ? deltaIntent === "bad" : /^[-−]/.test(delta)}>
+        <span className="aw-kpi__delta" data-intent={deltaIntent} data-negative={deltaIntent ? deltaIntent === "bad" : /^[-−]/.test(delta)}>
           {delta}
         </span>
       )}
