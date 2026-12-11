@@ -1,6 +1,8 @@
 # Awaken UI
 
-**A dark-fantasy "System HUD" design system** — glowing translucent windows, corner brackets, rank badges, HP/MP/XP gauges, quest logs and a CSS-only motion layer for dashboards that feel like a game interface.
+**A dark-fantasy "System HUD" design system, inspired by the System window in *Solo Leveling*** — glowing translucent windows, rank badges, HP/MP/XP gauges, quest logs and a CSS-only motion layer for dashboards that feel like a game interface.
+
+**Light is the hierarchy:** surfaces are `dormant` (hairline), `active` (soft glow) or `focus` (corner brackets, full glow, summon entrance) — and only one window per screen is fully awake. See the [changelog](CHANGELOG.md) for what changed in 0.2.
 
 Tokens · CSS · Tailwind v4 theme · Tailwind v3 preset · React components (server-component safe) · zero-JS effects.
 
@@ -73,19 +75,29 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 **3. Use it** — components are plain server components (no `"use client"` needed):
 
 ```tsx
-import { Button, Panel, RankBadge, StatBar, SystemAlert } from "awaken-ui";
+import { Button, LogItem, Panel, RankBadge, StatBar, SystemAlert, SystemLog, XpRing } from "awaken-ui";
 
 export default function Page() {
   return (
     <main className="mx-auto grid max-w-3xl gap-6 p-10">
       <SystemAlert title="Notification">A new objective has been received.</SystemAlert>
 
-      <Panel title="Status" summon actions={<RankBadge rank="S" size="sm" />}>
-        <div className="grid gap-4">
-          <StatBar label="HP" kind="hp" value={18420} max={21300} />
-          <StatBar label="MP" kind="mp" value={6150} max={9800} />
-          <StatBar label="XP" kind="xp" value={742300} max={1000000} />
+      {/* The one focus window: brackets, full glow, summon entrance. */}
+      <Panel level="focus" title="Status" actions={<RankBadge rank="S" size="sm" />}>
+        <div className="flex flex-wrap items-center gap-8">
+          <XpRing value={87} progress={0.74} caption="74% to 88" />
+          <div className="grid flex-1 gap-4">
+            <StatBar label="Health" kind="hp" value={18420} max={21300} />
+            <StatBar label="Mana" kind="mp" value={6150} max={9800} />
+          </div>
         </div>
+      </Panel>
+
+      {/* Everything else stays dormant. */}
+      <Panel level="dormant" title="System log">
+        <SystemLog>
+          <LogItem tone="gold" title="Level up" time="05:12">You reached level 87.</LogItem>
+        </SystemLog>
       </Panel>
 
       <Button variant="solid" tone="gold">Claim reward</Button>
@@ -132,11 +144,11 @@ The preset adds the same colors (`bg-void-950`, `text-umbra-300`…), `font-disp
 No React, no Tailwind — just classes:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/awaken-ui@0.1.0/dist/fonts.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/awaken-ui@0.1.0/dist/styles.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/awaken-ui@0.2.0/dist/fonts.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/awaken-ui@0.2.0/dist/styles.css" />
 
 <body class="aw-root aw-grid-bg">
-  <section class="aw-panel aw-fx-summon" data-tone="system">
+  <section class="aw-panel aw-fx-summon" data-tone="system" data-level="focus" data-corners="true">
     <header class="aw-panel__header">
       <span class="aw-diamond"></span>
       <h2 class="aw-panel__title">Notification</h2>
@@ -192,14 +204,19 @@ Full reference: [docs/foundations.md](docs/foundations.md).
 
 ```ts
 import {
-  Panel, Button, ButtonLink, buttonAttrs, StatBar, RankBadge, SystemAlert, QuestItem, StatRow, Kpi,
-  Divider, Tag, Input, Kbd, LevelUp, GlitchText, Typewriter, CountUp, Embers, cx,
+  Panel, Button, ButtonLink, buttonAttrs, StatBar, RankBadge, SystemAlert, QuestItem, StatRow, Kpi, KpiStrip,
+  XpRing, SystemLog, LogItem, Segmented, segmentAttrs, Divider, Tag, Input, Kbd, LevelUp,
+  GlitchText, Typewriter, CountUp, Embers, cx,
 } from "awaken-ui";
 ```
 
 | Component | Key props |
 | --- | --- |
-| `<Panel>` | `title`, `tone` (`system`·`umbra`·`gate`·`gold`), `actions`, `footer`, `corners`, `summon`, `scanlines`, `flush` |
+| `<Panel>` | `title`, `level` (`dormant`·`active`·`focus`), `tone` (`system`·`umbra`·`gate`·`gold`), `actions`, `footer`, `corners`, `summon`, `scanlines`, `flush` |
+| `<XpRing>` | `value`, `progress` (0–1), `label`, `caption`, `size`, `segments` |
+| `<KpiStrip>` | Wrap `<Kpi>`s in one dormant band |
+| `<SystemLog>` / `<LogItem>` | `tone`, `title`, `time`, children = message |
+| `<Segmented>` / `segmentAttrs(active)` | Segmented control; spread onto `next/link` items |
 | `<Button>` / `<ButtonLink>` | `variant` (`outline`·`solid`·`ghost`), `size` (`sm`·`md`·`lg`), `tone` |
 | `buttonAttrs(opts)` | Spread onto any element — `<Link href="/x" {...buttonAttrs({ variant: "solid" })}>` |
 | `<StatBar>` | `label`, `value`, `max`, `kind` (`hp`·`mp`·`xp`·`sp`·`umbra`·`heal`), `criticalAt`, `hideValue` |
@@ -207,7 +224,7 @@ import {
 | `<SystemAlert>` | `title`, `tone`, `icon`, `animate` — add `role="alert"` for urgent messages |
 | `<QuestItem>` | `label`, `current`, `target`, `unit` |
 | `<StatRow>` | `label`, `value`, `delta` |
-| `<Kpi>` | `label`, `value`, `delta`, `deltaIntent`, `tone`, `countUp` |
+| `<Kpi>` | `label`, `value`, `delta`, `deltaIntent` (`good`·`bad`·`neutral`), `tone`, `countUp` |
 | `<Divider>`, `<Tag tone>`, `<Input>`, `<Kbd>` | Primitives |
 | `<LevelUp>` | `word`, children = subtitle |
 | `<GlitchText text>`, `<Typewriter text>`, `<CountUp to duration>`, `<Embers tone>` | Effects |
@@ -216,10 +233,13 @@ Every component is a small stateless function: no hooks, no context, works in Re
 
 ### Filters belong in the URL
 
-Dashboards in the demo keep filter state in query params (`/gates?rank=S&status=breaking`) and render filter options as links — no client state:
+Dashboards in the demo keep filter state in query params (`/gates?rank=S&status=breaking`) and render filter options as links in a segmented control — no client state:
 
 ```tsx
-<Link href="/gates?rank=S" {...buttonAttrs({ size: "sm", variant: active ? "solid" : "ghost" })}>S</Link>
+<Segmented aria-label="Filter by rank">
+  <Link href="/gates" {...segmentAttrs(!rank)}>Any rank</Link>
+  <Link href="/gates?rank=S" {...segmentAttrs(rank === "S")}>S</Link>
+</Segmented>
 ```
 
 See [`demo/app/_components/FilterLinks.tsx`](demo/app/_components/FilterLinks.tsx) for a reusable version.
@@ -252,9 +272,9 @@ Details, tokens and guidance: [docs/motion.md](docs/motion.md).
 | Route | What it shows |
 | --- | --- |
 | `/` | Overview, hero, component sampler |
-| `/status` | Player dashboard: identity, vitals, attributes, KPIs, weekly XP chart, system log, level-up |
-| `/quests` | Quest log with `?status=` and `?type=` filters, penalties, claim states |
-| `/gates` | Ops dashboard: breaking alerts, stability gauges, `?rank=` / `?status=` filters |
+| `/status` | Player dashboard: XP ring, vitals and attributes in one focus window; KPI strip; weekly XP chart; system log |
+| `/quests` | Quest log: the most urgent quest awake, the rest dormant; `?status=` and `?type=` filters |
+| `/gates` | Ops dashboard: focus window for the most critical gate, sortable table with inline gauges, `?rank=` / `?status=` filters |
 | `/rankings` | Leaderboard table with search (`?q=`), rank filter and sort, distribution |
 | `/foundations` | Every token rendered |
 | `/motion` | Every effect, with a stateless **Replay** (`?replay=n`) |
@@ -311,4 +331,8 @@ npm publish                # prepublishOnly runs build + typecheck first
 
 ## License & credits
 
-MIT © Rafael Farias. An original design system inspired by the "status window" interfaces of dark-fantasy games and manhwa; it contains no third-party artwork, logos or characters, and is not affiliated with any franchise. Fonts are under the SIL Open Font License.
+MIT © Rafael Farias.
+
+**Inspiration:** Awaken UI is a fan-made design system inspired by the look and feel of the System interface in *Solo Leveling*, the web novel by Chugong and its webtoon and anime adaptations: cold blue status windows, rank letters from E to S, quests and gauges. It is an original interpretation — it contains no artwork, logos, characters, names or text from the series, and it is not affiliated with or endorsed by the creators, publishers or studios behind it.
+
+Fonts (Oxanium, Rajdhani, JetBrains Mono) are under the SIL Open Font License.

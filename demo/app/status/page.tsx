@@ -1,88 +1,84 @@
 import type { Metadata } from "next";
-import { Button, Divider, Kpi, LevelUp, Panel, RankBadge, StatBar, StatRow, SystemAlert, Tag } from "awaken-ui";
-import { MiniBars } from "../_components/MiniBars";
-import { PageHeader } from "../_components/PageHeader";
+import { Button, Kpi, KpiStrip, LogItem, Panel, RankBadge, StatBar, SystemLog, Tag, XpRing } from "awaken-ui";
+import { WeekBars } from "../_components/WeekBars";
 import { notifications, player, weeklyXp } from "../_data/mock";
 
 export const metadata: Metadata = { title: "Status" };
 
-export default function StatusPage() {
-  const xpPct = Math.round((player.xp.value / player.xp.max) * 100);
-  return (
-    <>
-      <PageHeader eyebrow="Status" title="Player status">
-        <div className="flex gap-3">
-          <Button size="sm" variant="ghost">Inventory</Button>
-          <Button size="sm" tone="gold" variant="solid">Allocate {player.points} points</Button>
-        </div>
-      </PageHeader>
+const attributeNames: Record<string, string> = { STR: "Strength", AGI: "Agility", VIT: "Vitality", INT: "Intellect", PER: "Perception", SEN: "Sense" };
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        {/* Identity + vitals */}
-        <Panel title="Status" summon scanlines actions={<Tag tone="heal">Online</Tag>}>
-          <div className="grid gap-6 sm:grid-cols-[auto_1fr] sm:items-center">
-            <div className="aw-fx-aura mx-auto grid size-32 place-items-center rounded-full" data-tone="umbra">
-              <div className="grid size-28 place-items-center rounded-full bg-void-800 shadow-glow-umbra">
-                <span className="aw-display text-4xl text-umbra-300">KV</span>
-              </div>
-            </div>
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
-              <div><dt className="aw-label">Name</dt><dd className="text-xl">{player.name}</dd></div>
-              <div><dt className="aw-label">Level</dt><dd className="aw-display text-3xl aw-glow-text">{player.level}</dd></div>
-              <div><dt className="aw-label">Job</dt><dd>{player.job}</dd></div>
-              <div><dt className="aw-label">Rank</dt><dd><RankBadge rank={player.rank} /></dd></div>
-              <div className="col-span-2"><dt className="aw-label">Title</dt><dd className="text-umbra-300">{player.title}</dd></div>
-            </dl>
+export default function StatusPage() {
+  const progress = player.xp.value / player.xp.max;
+  const weekTotal = weeklyXp.reduce((s, d) => s + d.xp, 0);
+
+  return (
+    <div className="grid gap-7">
+      <header className="flex flex-wrap items-end justify-between gap-5">
+        <div className="flex items-center gap-4">
+          <RankBadge rank={player.rank} size="lg" />
+          <div>
+            <h1 className="aw-h1">{player.name}</h1>
+            <p className="mt-1 text-ink-300">{player.job}, {player.title.toLowerCase()}</p>
           </div>
-          <Divider>Vitals</Divider>
-          <div className="grid gap-4">
-            <StatBar label="HP" kind="hp" {...player.hp} />
-            <StatBar label="MP" kind="mp" {...player.mp} />
-            <StatBar label={`XP · ${xpPct}% to Lv ${player.level + 1}`} kind="xp" {...player.xp} />
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Button>Inventory</Button>
+          <Button tone="gold" variant="solid">Allocate {player.points} points</Button>
+        </div>
+      </header>
+
+      {/* The one focus window on this screen. */}
+      <Panel level="focus" title="Status" actions={<Tag tone="heal">Online</Tag>}>
+        <div className="grid items-center gap-x-10 gap-y-8 md:grid-cols-[auto_minmax(0,1fr)] xl:grid-cols-[auto_minmax(0,1fr)_minmax(0,0.8fr)]">
+          <XpRing
+            className="justify-self-center"
+            value={player.level}
+            progress={progress}
+            caption={`${Math.round(progress * 100)}% to ${player.level + 1}`}
+            aria-label={`Level ${player.level}, ${Math.round(progress * 100)} percent of the way to level ${player.level + 1}`}
+          />
+          <div className="grid gap-4.5">
+            <StatBar label="Health" kind="hp" {...player.hp} />
+            <StatBar label="Mana" kind="mp" {...player.mp} />
+            <StatBar label="Experience" kind="sp" {...player.xp} criticalAt={0} />
             <StatBar label="Fatigue" kind="heal" {...player.fatigue} criticalAt={0} />
           </div>
-        </Panel>
-
-        {/* Attributes */}
-        <Panel title="Attributes" summon style={{ animationDelay: "120ms" }} footer={<Button size="sm" tone="gold">Distribute</Button>}>
-          <div className="grid grid-cols-2 gap-x-6">
+          <div className="md:col-span-2 xl:col-span-1">
+            <p className="aw-label mb-1">Attributes</p>
             {player.attributes.map((a) => (
-              <StatRow key={a.code} label={a.code} value={a.value} delta={a.delta} />
+              <div key={a.code} className="aw-stat">
+                <span className="aw-stat__label">{attributeNames[a.code]}</span>
+                <span className="aw-stat__value">{a.value}</span>
+                <span className="aw-stat__delta" data-negative={a.delta < 0}>
+                  {a.delta === 0 ? <span className="text-ink-500">—</span> : `${a.delta > 0 ? "+" : "−"}${Math.abs(a.delta)}`}
+                </span>
+              </div>
             ))}
           </div>
-          <Divider />
-          <p className="flex items-center justify-between">
-            <span className="aw-label">Available points</span>
-            <span className="aw-display text-2xl text-status-gold aw-fx-breathe px-3" data-tone="gold">{player.points}</span>
-          </p>
-        </Panel>
-      </div>
-
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Panel corners={false}><Kpi label="Gates cleared" value={1284} delta="+14 this week" countUp /></Panel>
-        <Panel corners={false}><Kpi label="Legion size" value={312} delta="+9" countUp tone="umbra" /></Panel>
-        <Panel corners={false}><Kpi label="Streak (days)" value={47} countUp tone="gold" /></Panel>
-        <Panel corners={false}><Kpi label="Damage taken" value="−18%" delta="−4.2% vs last week" tone="gate" /></Panel>
-      </div>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <Panel title="Experience · last 7 days" actions={<span className="aw-mono text-sm text-ink-300">166,200 XP</span>}>
-          <MiniBars data={weeklyXp.map((d) => ({ label: d.day, value: d.xp }))} />
-        </Panel>
-        <Panel title="System log" flush>
-          <div className="grid gap-3 p-4 aw-fx-stagger">
-            {notifications.map((n) => (
-              <SystemAlert key={n.title} tone={n.tone} title={n.title} animate={false}>
-                {n.body}
-              </SystemAlert>
-            ))}
-          </div>
-        </Panel>
-      </div>
-
-      <Panel tone="gold" className="mt-6" corners>
-        <LevelUp>Level {player.level - 1} → {player.level} · +5 stat points</LevelUp>
+        </div>
       </Panel>
-    </>
+
+      <KpiStrip aria-label="This week">
+        <Kpi label="Gates cleared" value="1,284" delta="+14 this week" />
+        <Kpi label="Legion size" value={312} delta="+9 this week" />
+        <Kpi label="Daily streak" value="47 days" delta="Best: 61" deltaIntent="neutral" />
+        <Kpi label="Damage taken" value="−18%" delta="Better than last week" deltaIntent="good" />
+      </KpiStrip>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel level="dormant" title="Experience, last 7 days" actions={<span className="aw-mono text-sm text-ink-300">{weekTotal.toLocaleString()} XP</span>}>
+          <WeekBars data={weeklyXp.map((d) => ({ label: d.day, value: d.xp }))} />
+        </Panel>
+        <Panel level="dormant" title="System log">
+          <SystemLog>
+            {notifications.map((n) => (
+              <LogItem key={n.title} tone={n.tone} title={n.title} time={n.time}>
+                {n.body}
+              </LogItem>
+            ))}
+          </SystemLog>
+        </Panel>
+      </div>
+    </div>
   );
 }

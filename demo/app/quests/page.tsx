@@ -6,84 +6,106 @@ import { quests, type Quest } from "../_data/mock";
 
 export const metadata: Metadata = { title: "Quest log" };
 
-const toneFor = (q: Quest) => (q.status === "failed" ? "gate" : q.type === "hidden" ? "umbra" : q.type === "daily" ? "gold" : "system");
+function progressOf(q: Quest) {
+  return q.objectives.filter((o) => o.current >= o.target).length;
+}
+
+function QuestBody({ q, wide }: { q: Quest; wide?: boolean }) {
+  const done = progressOf(q);
+  return (
+    <div className={wide ? "grid gap-x-14 gap-y-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:items-end" : undefined}>
+      <div>
+        <h3 className="aw-h2 mb-2 text-xl">{q.title}</h3>
+        {q.objectives.map((o) => (
+          <QuestItem key={o.label} {...o} />
+        ))}
+      </div>
+      <div className={wide ? "grid gap-3 pb-2" : "mt-4 grid gap-3"}>
+        <StatBar label="Objectives" value={done} max={q.objectives.length} kind={q.status === "failed" ? "hp" : "sp"} criticalAt={0} />
+        <p>
+          <span className="aw-label">{q.status === "failed" ? "Penalty " : "Reward "}</span>
+          <span className={q.status === "failed" ? "text-gate-400" : "text-ink-100"}>{q.reward}</span>
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export default async function QuestsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
   const status = param(sp, "status") ?? "active";
   const type = param(sp, "type");
   const list = quests.filter((q) => (status === "all" || q.status === status) && (!type || q.type === type));
+  // The most urgent active quest gets the focus window; everything else stays dormant.
+  const focus = list.find((q) => q.status === "active" && q.type === "daily") ?? list.find((q) => q.status === "active");
+  const rest = list.filter((q) => q !== focus);
 
   return (
-    <>
-      <PageHeader eyebrow="Quests" title="Quest log" />
+    <div className="grid gap-7">
+      <PageHeader title="Quest log" description="Objectives update as you complete them. Daily quests reset at midnight.">
+        <div className="flex flex-wrap gap-3">
+          <FilterLinks
+            path="/quests"
+            name="status"
+            label="Filter by status"
+            searchParams={sp}
+            options={[{ label: "Active" }, { value: "done", label: "Completed" }, { value: "failed", label: "Failed" }, { value: "all", label: "All" }]}
+          />
+          <FilterLinks
+            path="/quests"
+            name="type"
+            label="Filter by type"
+            searchParams={sp}
+            options={[{ label: "Any type" }, { value: "daily", label: "Daily" }, { value: "main", label: "Main" }, { value: "hidden", label: "Hidden" }]}
+          />
+        </div>
+      </PageHeader>
 
-      <div className="mb-6 grid gap-3">
-        <FilterLinks
-          path="/quests"
-          name="status"
-          label="Status"
-          searchParams={sp}
-          options={[{ label: "Active" }, { value: "done", label: "Completed" }, { value: "failed", label: "Failed" }, { value: "all", label: "All" }]}
-        />
-        <FilterLinks
-          path="/quests"
-          name="type"
-          label="Type"
-          searchParams={sp}
-          options={[{ label: "Any" }, { value: "daily", label: "Daily" }, { value: "main", label: "Main" }, { value: "hidden", label: "Hidden" }]}
-        />
-      </div>
-
-      {status === "active" && !type && (
-        <SystemAlert tone="gate" title="Warning" className="mb-6" role="alert">
-          Failing to complete the daily quest applies a <strong>penalty</strong>. Time remaining: <strong className="aw-mono">06:12:44</strong>
-        </SystemAlert>
-      )}
-
-      {list.length === 0 ? (
-        <Panel title="No quests">
-          <p className="text-ink-300">No quests match these filters.</p>
-        </Panel>
-      ) : (
-        <div className="grid gap-6 md:grid-cols-2 aw-fx-stagger" key={`${status}-${type}`}>
-          {list.map((q) => {
-            const done = q.objectives.filter((o) => o.current >= o.target).length;
-            return (
-              <Panel
-                key={q.id}
-                title={q.type === "hidden" ? "Hidden quest" : `${q.type} quest`}
-                tone={toneFor(q)}
-                className={q.type === "hidden" ? "aw-fx-border-run" : undefined}
-                actions={
-                  q.status === "done" ? <Tag tone="heal">Complete</Tag> : q.status === "failed" ? <Tag tone="gate">Failed</Tag> : q.expires ? <span className="aw-mono text-sm text-ink-300">{q.expires}</span> : null
-                }
-                footer={
-                  q.status === "active" ? (
-                    <Button size="sm" tone={toneFor(q)} variant={done === q.objectives.length ? "solid" : "outline"} disabled={done !== q.objectives.length}>
-                      Claim reward
-                    </Button>
-                  ) : undefined
-                }
-              >
-                <h3 className="aw-display mb-3 text-lg">{q.title}</h3>
-                <div className="grid">
-                  {q.objectives.map((o) => (
-                    <QuestItem key={o.label} {...o} />
-                  ))}
-                </div>
-                <div className="mt-4 grid gap-3">
-                  <StatBar label="Progress" value={done} max={q.objectives.length} kind={q.status === "failed" ? "hp" : "xp"} criticalAt={0} />
-                  <p className="text-sm">
-                    <span className="aw-label">Reward </span>
-                    <span className={q.status === "failed" ? "text-gate-400" : "text-status-gold"}>{q.reward}</span>
-                  </p>
-                </div>
-              </Panel>
-            );
-          })}
+      {focus && (
+        <div className="grid gap-4">
+          {focus.type === "daily" && (
+            <SystemAlert tone="gate" title="Warning" role="alert">
+              Missing today&apos;s daily quest applies a <strong>penalty</strong>. Time left: <strong className="aw-mono">{focus.expires}</strong>
+            </SystemAlert>
+          )}
+          <Panel
+            level="focus"
+            title={`${focus.type} quest`}
+            actions={focus.expires && <span className="aw-mono text-sm text-system-300">{focus.expires}</span>}
+            footer={
+              <Button tone="gold" variant={progressOf(focus) === focus.objectives.length ? "solid" : "outline"} disabled={progressOf(focus) !== focus.objectives.length}>
+                Claim reward
+              </Button>
+            }
+          >
+            <QuestBody q={focus} wide />
+          </Panel>
         </div>
       )}
-    </>
+
+      {rest.length > 0 && (
+        <div className="grid gap-6 md:grid-cols-2" key={`${status}-${type}`}>
+          {rest.map((q) => (
+            <Panel
+              key={q.id}
+              level={q.type === "hidden" && q.status === "active" ? "active" : "dormant"}
+              tone={q.type === "hidden" ? "umbra" : "system"}
+              title={q.type === "hidden" ? "Hidden quest" : `${q.type[0].toUpperCase()}${q.type.slice(1)} quest`}
+              actions={
+                q.status === "done" ? <Tag tone="heal">Complete</Tag> : q.status === "failed" ? <Tag tone="gate">Failed</Tag> : q.expires ? <span className="aw-mono text-sm text-ink-300">{q.expires}</span> : null
+              }
+            >
+              <QuestBody q={q} />
+            </Panel>
+          ))}
+        </div>
+      )}
+
+      {list.length === 0 && (
+        <Panel level="dormant" title="No quests here">
+          <p className="text-ink-300">Nothing matches these filters. Try another status or type.</p>
+        </Panel>
+      )}
+    </div>
   );
 }

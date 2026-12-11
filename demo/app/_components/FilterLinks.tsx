@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buttonAttrs } from "awaken-ui";
+import { Segmented, segmentAttrs } from "awaken-ui";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -17,7 +17,7 @@ export function param(sp: SearchParams, key: string) {
   return typeof v === "string" ? v : undefined;
 }
 
-/** A row of links that set one query param. The first option (value undefined) clears it. */
+/** A segmented control whose items set one query param. The option with no value clears it. */
 export function FilterLinks({
   path,
   name,
@@ -33,22 +33,12 @@ export function FilterLinks({
 }) {
   const current = param(searchParams, name);
   return (
-    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={label}>
-      <span className="aw-label mr-1">{label}</span>
-      {options.map((o) => {
-        const active = current === o.value;
-        return (
-          <Link
-            key={o.label}
-            href={withParams(path, searchParams, { [name]: o.value })}
-            scroll={false}
-            aria-current={active ? "true" : undefined}
-            {...buttonAttrs({ size: "sm", variant: active ? "solid" : "ghost" })}
-          >
-            {o.label}
-          </Link>
-        );
-      })}
-    </div>
+    <Segmented aria-label={label}>
+      {options.map((o) => (
+        <Link key={o.label} href={withParams(path, searchParams, { [name]: o.value })} scroll={false} {...segmentAttrs(current === o.value)}>
+          {o.label}
+        </Link>
+      ))}
+    </Segmented>
   );
 }

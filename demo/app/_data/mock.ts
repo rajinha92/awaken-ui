@@ -156,10 +156,10 @@ export const gates: Gate[] = [
 ];
 
 export const notifications = [
-  { tone: "gold" as const, title: "Level up", body: "You have reached level 87. 5 stat points awarded." },
-  { tone: "umbra" as const, title: "Summon bound", body: "A new familiar joins your legion: Knight-class, Rank A." },
-  { tone: "gate" as const, title: "Warning", body: "Gate G-1187 stability below 15%. Dungeon break imminent." },
-  { tone: "system" as const, title: "Daily quest", body: "2 of 4 objectives remaining. 06:12:44 left." },
+  { tone: "gate" as const, title: "Warning", body: "Gate G-1187 is below 15% stability.", time: "06:41" },
+  { tone: "gold" as const, title: "Level up", body: "You reached level 87. 5 points awarded.", time: "05:12" },
+  { tone: "umbra" as const, title: "Summon bound", body: "A Knight-class familiar joined your legion.", time: "Yesterday" },
+  { tone: "system" as const, title: "Daily quest", body: "2 of 4 objectives left, 06:12:44 remaining.", time: "Yesterday" },
 ];
 
 export const weeklyXp = [

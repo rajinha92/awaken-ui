@@ -6,12 +6,18 @@ export interface PanelProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   /** Window title, rendered uppercase with a diamond glyph. */
   title?: ReactNode;
   tone?: Tone;
+  /**
+   * How much light the window gets. `dormant`: hairline, quiet sentence-case heading.
+   * `active` (default): soft glow. `focus`: corner brackets, full glow and the summon
+   * entrance — use one per screen.
+   */
+  level?: "dormant" | "active" | "focus";
   /** Right side of the header (tags, buttons, timers). */
   actions?: ReactNode;
   footer?: ReactNode;
-  /** Glowing corner brackets. Default true. */
+  /** Glowing corner brackets. Default: on for `focus`, off otherwise. */
   corners?: boolean;
-  /** Play the "summon" entrance once on mount. */
+  /** Play the "summon" entrance once on mount. Default: on for `focus`. */
   summon?: boolean;
   /** Add CRT scanlines over the panel. */
   scanlines?: boolean;
@@ -19,14 +25,15 @@ export interface PanelProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   flush?: boolean;
 }
 
-/** The System window: translucent, glowing, bracketed. */
+/** The System window. Light is hierarchy: dormant → active → focus. */
 export function Panel({
   title,
   tone = "system",
+  level = "active",
   actions,
   footer,
-  corners = true,
-  summon = false,
+  corners = level === "focus",
+  summon = level === "focus",
   scanlines = false,
   flush = false,
   className,
@@ -36,6 +43,7 @@ export function Panel({
   return (
     <section
       data-tone={tone}
+      data-level={level}
       data-corners={corners}
       className={cx("aw-panel", summon && "aw-fx-summon", scanlines && "aw-scanlines", className)}
       {...rest}
